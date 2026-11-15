@@ -1,0 +1,13 @@
+**/build/
+.gradle/
+.idea/
+**/*.iml
+**/out/
+.DS_Store
+**/.DS_Store
+.git/
+ERD.png
+HELP.md
+database.sql
+Dockerfile
+docker-compose.yml

@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:18
+    container_name: game-store-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: game_store
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      # 5433 lauke, kad nesikirstų su lokaliu PostgreSQL ant 5432
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      # Init skriptai paleidžiami tik pirmą kartą, kai volume tuščias (abėcėlės tvarka)
+      - ./docker/db/00-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+      - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+    healthcheck:
+      # Per TCP: inicializacijos metu laikinas serveris klauso tik socket'o
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d game_store"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: game-store-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/game_store?stringtype=unspecified
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+    ports:
+      - "9015:9015"
+
+volumes:
+  pgdata:
