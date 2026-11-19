@@ -9,4 +9,8 @@ dependencies {
     implementation("org.mapstruct:mapstruct:1.7.0.Beta1")
 
     runtimeOnly("org.postgresql:postgresql")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockito:mockito-core:5.15.2")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.15.2")
 }
