@@ -95,7 +95,7 @@ public class OrderController {
     @PatchMapping("/{id}/status")
     public EntityModel<OrderResponse> updateStatus(
             @PathVariable("id") Long id,
-            @RequestParam String status
+            @RequestParam("status") String status
     ) {
 
         orderService.updateStatus(id, status);
