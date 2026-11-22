@@ -73,7 +73,7 @@ public class ReviewController {
      */
     @PostMapping
     public ResponseEntity<EntityModel<ReviewResponse>> create(
-            @RequestParam Long clientId,
+            @RequestParam("clientId") Long clientId,
             @Valid @RequestBody ReviewRequest request
     ) {
         ReviewResponse created = reviewService.create(clientId, request);

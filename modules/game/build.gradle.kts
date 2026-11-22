@@ -9,6 +9,8 @@ dependencies {
     implementation("org.mapstruct:mapstruct:1.7.0.Beta1")
 
     runtimeOnly("org.postgresql:postgresql")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
 
 subprojects {

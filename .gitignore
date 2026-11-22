@@ -38,3 +38,6 @@ out/
 
 ### macOS ###
 .DS_Store
+
+### MapStruct / annotation processor (IntelliJ) ###
+**/src/main/generated/
