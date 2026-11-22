@@ -14,7 +14,7 @@ def percent(missed, covered):
 
 print("## Kodo padengimas testais (JaCoCo)")
 print()
-print("| Modulis | Instrukcijos | Eilutės | Šakos |")
+print("| Modulis | Instrukcijų padengimas | Eilučių padengimas | Šakų (if/else) padengimas |")
 print("|---|---|---|---|")
 
 for path in sorted(glob.glob("modules/*/build/reports/jacoco/test/jacocoTestReport.xml")):
