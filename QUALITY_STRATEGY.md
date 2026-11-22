@@ -49,6 +49,6 @@ API testų pavyzdžiai:
 - **JUnit** – automatizuoti testai.
 - **Mockito** – priklausomybių imitavimas vienetų testuose.
 - **Spring MockMvc** – HTTP API testavimas.
-- **JaCoCo / Code Coverage** – numatoma naudoti kodo padengimui matuoti.
+- **JaCoCo / Code Coverage** – naudojama kodo padengimui matuoti.
 - **GitHub Actions** – automatizuotas testų vykdymas.
 
