@@ -110,4 +110,5 @@ public class UserControllerApiTest {
 
         verifyNoInteractions(userService);
     }
+
 }

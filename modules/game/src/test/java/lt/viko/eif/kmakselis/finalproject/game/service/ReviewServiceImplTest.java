@@ -16,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -136,4 +137,20 @@ public class ReviewServiceImplTest {
         verify(reviewRepository).save(existingReview);
         verifyNoInteractions(gameRepository, clientProfileRepository);
     }
+
+    /* Edge Test (Unit). Game has no reviews */
+    @Test
+    void findByGameId_shouldReturnEmptyList() {
+        Long gameId = 5L;
+
+        when(reviewRepository.findByGame_GameId(gameId)).thenReturn(List.of());
+        when(gameMapper.toReviewResponseList(List.of())).thenReturn(List.of());
+
+        List<ReviewResponse> result = reviewService.findByGameId(gameId);
+
+        assertTrue(result.isEmpty());
+
+        verify(reviewRepository).findByGame_GameId(gameId);
+    }
+
 }

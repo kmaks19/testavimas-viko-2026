@@ -193,4 +193,5 @@ public class GameServiceImplTest {
         verify(gameRepository).save(existingGame);
         verify(gameMapper).toResponse(existingGame);
     }
+
 }

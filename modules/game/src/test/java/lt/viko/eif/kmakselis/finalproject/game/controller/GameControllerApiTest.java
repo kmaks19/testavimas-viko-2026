@@ -1,5 +1,6 @@
 package lt.viko.eif.kmakselis.finalproject.game.controller;
 
+import lt.viko.eif.kmakselis.finalproject.game.dto.GameCreateRequest;
 import lt.viko.eif.kmakselis.finalproject.game.dto.GameResponse;
 import lt.viko.eif.kmakselis.finalproject.game.service.GameService;
 import org.junit.jupiter.api.BeforeEach;
@@ -99,5 +100,36 @@ public class GameControllerApiTest {
         verify(gameService).delete(gameId);
     }
 
+    /* Boundary Test (API). Minimum allowed price (0.00) is accepted */
+    @Test
+    void create_shouldReturn201WhenPriceIsZero() throws Exception {
+        GameResponse response = new GameResponse(
+                10L, "Nemokamas zaidimas", "Zaidimo aprasymas", new BigDecimal("0.00"),
+                LocalDate.of(2024, 6, 1), "PEGI_3", null, "Testinis leidejas", null
+        );
+
+        when(gameService.create(any(GameCreateRequest.class))).thenReturn(response);
+
+        mockMvc.perform(post("/api/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title": "Nemokamas zaidimas",
+                                    "description": "Zaidimo aprasymas",
+                                    "price": 0.00,
+                                    "releaseDate": "2024-06-01",
+                                    "ageRating": "PEGI_3",
+                                    "publisherId": 1
+                                }
+                                """))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/games/10"))
+                .andExpect(jsonPath("$.title").value("Nemokamas zaidimas"));
+
+        verify(gameService).create(argThat(request ->
+                request.price().compareTo(BigDecimal.ZERO) == 0
+        ));
+    }
 
 }

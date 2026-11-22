@@ -106,4 +106,5 @@ public class ClientProfileControllerApiTest {
 
         verify(clientProfileService).findByUserId(userId);
     }
+
 }

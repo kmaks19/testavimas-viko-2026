@@ -12,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.List;
+
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -87,4 +89,33 @@ public class ReviewControllerApiTest {
 
         verifyNoInteractions(reviewService);
     }
+
+    /* Happy Path (API). Reviews of a game are returned with link to the game */
+    @Test
+    void getByGameId_shouldReturnReviews() throws Exception {
+        Long gameId = 2L;
+
+        ReviewResponse first = new ReviewResponse(
+                20L, 1L, "profas", gameId,
+                "Skyrim", 5, "Gerulis", null
+        );
+
+        ReviewResponse second = new ReviewResponse(
+                21L, 2L, "vardenis", gameId,
+                "Skyrim", 3, "Vidutiniskas", null
+        );
+
+        when(reviewService.findByGameId(gameId)).thenReturn(List.of(first, second));
+
+        mockMvc.perform(get("/api/reviews/game/{id}", gameId))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[1].comment").value("Vidutiniskas"))
+                .andExpect(jsonPath("$.content[0].links[1].rel").value("game"))
+                .andExpect(jsonPath("$.content[0].links[1].href").value("http://localhost/api/games/2"));
+
+        verify(reviewService).findByGameId(gameId);
+    }
+
 }

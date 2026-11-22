@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -103,4 +104,45 @@ public class ClientProfileServiceImplTest {
         verify(userRepository).findById(userId);
         verifyNoInteractions(clientProfileRepository, userMapper);
     }
+
+    /* Happy Path (Unit). Existing profile is returned */
+    @Test
+    void findById_shouldReturnProfile() {
+        Long profileId = 5L;
+
+        ClientProfile profile = new ClientProfile();
+        profile.setClientId(profileId);
+
+        ClientProfileResponse expected = new ClientProfileResponse(
+                profileId, 1L, "Vardas", "Pavarde",
+                LocalDate.of(2000, 5, 10), "Lithuania",
+                null, "vardenis", null, null
+        );
+
+        when(clientProfileRepository.findById(profileId))
+                .thenReturn(Optional.of(profile));
+        when(userMapper.toResponse(profile)).thenReturn(expected);
+
+        ClientProfileResponse result = clientProfileService.findById(profileId);
+
+        assertEquals(expected, result);
+
+        verify(clientProfileRepository).findById(profileId);
+        verify(userMapper).toResponse(profile);
+    }
+
+    /* Edge Test (Unit). There are no client profiles */
+    @Test
+    void findAll_shouldReturnEmptyList() {
+        when(clientProfileRepository.findAll()).thenReturn(List.of());
+        when(userMapper.toClientResponseList(List.of())).thenReturn(List.of());
+
+        List<ClientProfileResponse> result = clientProfileService.findAll();
+
+        assertTrue(result.isEmpty());
+
+        verify(clientProfileRepository).findAll();
+        verify(userMapper).toClientResponseList(List.of());
+    }
+
 }

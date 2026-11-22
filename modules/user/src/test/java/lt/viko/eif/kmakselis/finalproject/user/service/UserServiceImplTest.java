@@ -207,4 +207,5 @@ public class UserServiceImplTest {
 
         verify(userRepository, never()).deleteById(anyLong());
     }
+
 }
