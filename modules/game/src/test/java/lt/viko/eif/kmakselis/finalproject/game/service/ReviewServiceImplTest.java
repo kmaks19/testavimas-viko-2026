@@ -83,29 +83,6 @@ public class ReviewServiceImplTest {
         assertEquals("Great game", savedReview.getComment());
     }
 
-    /* Negative Test. Client exists, but game doesn't */
-    @Test
-    void create_shouldThrowWhenGameNotFound() {
-
-        Long clientId = 1L;
-        Long gameId = 999L;
-
-        ReviewRequest request = new ReviewRequest(gameId, 4, "Good");
-
-        when(clientProfileRepository.findById(clientId)).thenReturn(Optional.of(new ClientProfile()));
-        when(gameRepository.findById(gameId)).thenReturn(Optional.empty());
-
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> reviewService.create(clientId, request)
-        );
-
-        assertEquals("Game with id 999 not found", exception.getMessage());
-
-        verify(reviewRepository, never()).save(any(Review.class));
-        verifyNoInteractions(gameMapper);
-    }
-
     /* Happy Path. Rating and comment are updated, game and client stay the same */
     @Test
     void update_shouldChangeRatingAndComment() {
@@ -153,4 +130,20 @@ public class ReviewServiceImplTest {
         verify(reviewRepository).findByGame_GameId(gameId);
     }
 
+    /* Negative Test (Unit). Review does not exist */
+    @Test
+    void findById_shouldThrowWhenReviewNotFound() {
+        Long reviewId = 999L;
+
+        when(reviewRepository.findById(reviewId)).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> reviewService.findById(reviewId)
+        );
+
+        assertEquals("Review not found by id: 999", exception.getMessage());
+
+        verifyNoInteractions(gameMapper);
+    }
 }

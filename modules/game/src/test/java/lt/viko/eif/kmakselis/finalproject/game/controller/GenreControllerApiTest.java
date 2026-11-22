@@ -73,5 +73,4 @@ public class GenreControllerApiTest {
 
         verify(genreService).create(argThat(request -> request.name().equals("Strategija")));
     }
-
 }

@@ -12,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.List;
+
 import java.time.LocalDate;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -36,6 +38,69 @@ public class ClientProfileControllerApiTest {
         mockMvc = MockMvcBuilders
                 .standaloneSetup(controller)
                 .build();
+    }
+
+    /* Happy Path (API). All profiles are returned */
+    @Test
+    void getAll_shouldReturnProfiles() throws Exception {
+        ClientProfileResponse first = new ClientProfileResponse(
+                5L, 1L, "Vardas", "Pavardenis",
+                LocalDate.of(2000, 5, 10), "Lithuania",
+                null, "vardenis", null, null
+        );
+
+        ClientProfileResponse second = new ClientProfileResponse(
+                6L, 2L, "Petras", "Petraitis",
+                LocalDate.of(1998, 3, 15), "Lithuania",
+                null, "petriukas", null, null
+        );
+
+        when(clientProfileService.findAll()).thenReturn(List.of(first, second));
+
+        mockMvc.perform(get("/api/profiles/"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].username").value("vardenis"))
+                .andExpect(jsonPath("$.content[1].username").value("petriukas"));
+
+        verify(clientProfileService).findAll();
+    }
+
+    /* Happy Path (API). Profile is created for an existing user */
+    @Test
+    void create_shouldReturn201WhenProfileCreated() throws Exception {
+        Long userId = 1L;
+
+        ClientProfileResponse response = new ClientProfileResponse(
+                5L, userId, "Vardas", "Pavardenis",
+                LocalDate.of(2000, 5, 10), "Lithuania",
+                "+37061111111", "vardenis", null, null
+        );
+
+        when(clientProfileService.create(eq(userId), any(ClientProfileRequest.class)))
+                .thenReturn(response);
+
+        mockMvc.perform(post("/api/profiles/user/{userId}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "firstName": "Vardas",
+                                    "lastName": "Pavardenis",
+                                    "birthDate": "2000-05-10",
+                                    "country": "Lithuania",
+                                    "address": "Vilniaus g. 11",
+                                    "phoneNumber": "+37061111111",
+                                    "username": "vardenis"
+                                }
+                                """))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/profiles/5"))
+                .andExpect(jsonPath("$.clientId").value(5))
+                .andExpect(jsonPath("$.username").value("vardenis"));
+
+        verify(clientProfileService).create(eq(userId), any(ClientProfileRequest.class));
     }
 
     /* Happy Path (API) test. Profile is updated and returned with link to its user */
@@ -106,5 +171,4 @@ public class ClientProfileControllerApiTest {
 
         verify(clientProfileService).findByUserId(userId);
     }
-
 }

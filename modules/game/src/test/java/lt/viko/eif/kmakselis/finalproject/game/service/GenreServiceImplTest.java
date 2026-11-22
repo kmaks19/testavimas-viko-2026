@@ -12,6 +12,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -49,4 +51,42 @@ public class GenreServiceImplTest {
         assertEquals("Strategy", captor.getValue().getName());
     }
 
+    /* Happy Path (Unit). Genre is renamed */
+    @Test
+    void update_shouldChangeGenreName() {
+        Long genreId = 3L;
+
+        Genre existingGenre = new Genre();
+        existingGenre.setGenreId(genreId);
+        existingGenre.setName("Strategija");
+
+        GenreRequest request = new GenreRequest("Taktika");
+
+        when(genreRepository.findById(genreId)).thenReturn(Optional.of(existingGenre));
+        when(genreRepository.save(existingGenre)).thenReturn(existingGenre);
+
+        genreService.update(genreId, request);
+
+        assertEquals("Taktika", existingGenre.getName());
+
+        verify(genreRepository).save(existingGenre);
+        verify(gameMapper).toResponse(existingGenre);
+    }
+
+    /* Negative Test (Unit). Genre does not exist */
+    @Test
+    void findById_shouldThrowWhenGenreNotFound() {
+        Long genreId = 999L;
+
+        when(genreRepository.findById(genreId)).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> genreService.findById(genreId)
+        );
+
+        assertEquals("Genre with id 999 not found", exception.getMessage());
+
+        verifyNoInteractions(gameMapper);
+    }
 }

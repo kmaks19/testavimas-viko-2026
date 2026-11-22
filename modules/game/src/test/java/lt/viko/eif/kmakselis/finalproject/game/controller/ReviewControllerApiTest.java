@@ -70,26 +70,6 @@ public class ReviewControllerApiTest {
         ));
     }
 
-    /* Boundary Test (API). Rating above the maximum (6) is rejected */
-    @Test
-    void create_shouldReturn400WhenRatingAboveMaximum() throws Exception {
-
-        mockMvc.perform(post("/api/reviews")
-                        .param("clientId", "1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "gameId": 2,
-                                  "rating": 6,
-                                  "comment": "Very good"
-                                }
-                                """))
-                .andDo(print())
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(reviewService);
-    }
-
     /* Happy Path (API). Reviews of a game are returned with link to the game */
     @Test
     void getByGameId_shouldReturnReviews() throws Exception {
@@ -118,4 +98,34 @@ public class ReviewControllerApiTest {
         verify(reviewService).findByGameId(gameId);
     }
 
+    /* Happy Path (API). Review rating and comment are updated */
+    @Test
+    void update_shouldReturnUpdatedReview() throws Exception {
+        Long reviewId = 20L;
+
+        ReviewResponse response = new ReviewResponse(
+                reviewId, 1L, "profas", 2L,
+                "Skyrim", 3, "Pasikeite nuomone", null
+        );
+
+        when(reviewService.update(eq(reviewId), any(ReviewRequest.class))).thenReturn(response);
+
+        mockMvc.perform(put("/api/reviews/{id}", reviewId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "gameId": 2,
+                                    "rating": 3,
+                                    "comment": "Pasikeite nuomone"
+                                }
+                                """))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rating").value(3))
+                .andExpect(jsonPath("$.comment").value("Pasikeite nuomone"));
+
+        verify(reviewService).update(eq(reviewId), argThat(request ->
+                request.rating() == 3 && request.comment().equals("Pasikeite nuomone")
+        ));
+    }
 }

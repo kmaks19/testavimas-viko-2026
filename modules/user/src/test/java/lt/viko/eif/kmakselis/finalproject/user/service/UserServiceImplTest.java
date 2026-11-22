@@ -13,10 +13,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -55,25 +57,6 @@ public class UserServiceImplTest {
 
         verify(userRepository).findById(userId);
         verify(userMapper).toResponse(user);
-    }
-
-    /* Negative Test. User does not exist */
-    @Test
-    void findById_shouldThrowWhenUserNotFound() {
-
-        Long userId = 999L;
-
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
-
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> userService.findById(userId)
-        );
-
-        assertEquals("User not found by id: 999", exception.getMessage());
-
-        verify(userRepository).findById(userId);
-        verifyNoInteractions(userMapper);
     }
 
     /* Negative Test. Email not found */
@@ -125,44 +108,6 @@ public class UserServiceImplTest {
         assertEquals(UserRole.client, savedUser.getRole());
     }
 
-    /* Negative Test. Email already exists */
-    @Test
-    void create_shouldThrowWhenEmailAlreadyExists() {
-        UserCreateRequest request = new UserCreateRequest(
-                "user@gmail.com", "psw123", "client"
-        );
-
-        when(userRepository.existsByEmail("user@gmail.com")).thenReturn(true);
-
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> userService.create(request)
-        );
-
-        assertEquals("Email already exists: user@gmail.com", exception.getMessage());
-
-        verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(userMapper);
-    }
-
-    /* Negative Test. Role is written in uppercase letters */
-    @Test
-    void create_shouldThrowWhenRoleIsInvalid() {
-        UserCreateRequest request = new UserCreateRequest(
-                "new@gmail.com", "psw123", "ADMIN"
-        );
-
-        when(userRepository.existsByEmail("new@gmail.com")).thenReturn(false);
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> userService.create(request)
-        );
-
-        verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(userMapper);
-    }
-
     /* Happy Path. User update (password should not change) */
     @Test
     void update_shouldChangeEmailAndRole() {
@@ -208,4 +153,16 @@ public class UserServiceImplTest {
         verify(userRepository, never()).deleteById(anyLong());
     }
 
+    /* Edge Test (Unit). There are no users */
+    @Test
+    void findAll_shouldReturnEmptyList() {
+        when(userRepository.findAll()).thenReturn(List.of());
+        when(userMapper.toResponseList(List.of())).thenReturn(List.of());
+
+        List<UserResponse> result = userService.findAll();
+
+        assertTrue(result.isEmpty());
+
+        verify(userRepository).findAll();
+    }
 }

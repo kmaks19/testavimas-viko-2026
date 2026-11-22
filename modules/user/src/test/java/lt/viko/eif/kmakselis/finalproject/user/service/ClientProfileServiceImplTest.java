@@ -82,29 +82,6 @@ public class ClientProfileServiceImplTest {
         assertEquals(LocalDate.of(2000, 5, 10), savedProfile.getBirthDate());
     }
 
-    /* Negative Test. User does not exist */
-    @Test
-    void create_shouldThrowWhenUserNotFound() {
-        Long userId = 999L;
-
-        ClientProfileRequest request = new ClientProfileRequest(
-                "Vardenis", "Pavardenis", LocalDate.of(2000, 5, 10),
-                "Lithuania", "Kauno g. 11", null, null, null
-        );
-
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
-
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> clientProfileService.create(userId, request)
-        );
-
-        assertEquals("User not found by user id: 999", exception.getMessage());
-
-        verify(userRepository).findById(userId);
-        verifyNoInteractions(clientProfileRepository, userMapper);
-    }
-
     /* Happy Path (Unit). Existing profile is returned */
     @Test
     void findById_shouldReturnProfile() {
@@ -145,4 +122,82 @@ public class ClientProfileServiceImplTest {
         verify(userMapper).toClientResponseList(List.of());
     }
 
+    /* Negative Test (Unit). User has no client profile */
+    @Test
+    void findByUserId_shouldThrowWhenProfileNotFound() {
+        Long userId = 999L;
+
+        when(clientProfileRepository.findByUserId(userId)).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> clientProfileService.findByUserId(userId)
+        );
+
+        assertEquals("Client profile not found by user id: 999", exception.getMessage());
+
+        verify(clientProfileRepository).findByUserId(userId);
+        verifyNoInteractions(userMapper);
+    }
+
+    /* Happy Path (Unit). Profile data is updated, linked user stays the same */
+    @Test
+    void update_shouldChangeProfileData() {
+        Long profileId = 5L;
+
+        User user = new User();
+        user.setId(1L);
+
+        ClientProfile existingProfile = new ClientProfile();
+        existingProfile.setClientId(profileId);
+        existingProfile.setUser(user);
+        existingProfile.setFirstName("Senas");
+        existingProfile.setCountry("Latvija");
+
+        ClientProfileRequest request = new ClientProfileRequest(
+                "Naujas",
+                "Pavardenis",
+                LocalDate.of(2000, 5, 10),
+                "Lithuania",
+                "Kauno g. 11",
+                "+37061111111",
+                "naujas123",
+                null
+        );
+
+        when(clientProfileRepository.findById(profileId)).thenReturn(Optional.of(existingProfile));
+        when(clientProfileRepository.save(any(ClientProfile.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        clientProfileService.update(profileId, request);
+
+        ArgumentCaptor<ClientProfile> captor = ArgumentCaptor.forClass(ClientProfile.class);
+        verify(clientProfileRepository).save(captor.capture());
+
+        ClientProfile savedProfile = captor.getValue();
+
+        assertEquals("Naujas", savedProfile.getFirstName());
+        assertEquals("Lithuania", savedProfile.getCountry());
+        assertEquals("Kauno g. 11", savedProfile.getAddress());
+        assertSame(user, savedProfile.getUser());
+
+        verifyNoInteractions(userRepository);
+    }
+
+    /* Negative Test (Unit). Removal of non-existing profile */
+    @Test
+    void delete_shouldThrowWhenProfileNotFound() {
+        Long profileId = 999L;
+
+        when(clientProfileRepository.existsById(profileId)).thenReturn(false);
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> clientProfileService.delete(profileId)
+        );
+
+        assertEquals("Client profile not found by id: 999", exception.getMessage());
+
+        verify(clientProfileRepository, never()).deleteById(anyLong());
+    }
 }

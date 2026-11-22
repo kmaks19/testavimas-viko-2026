@@ -12,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.List;
+
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -64,4 +66,21 @@ public class PublisherControllerApiTest {
         ));
     }
 
+    /* Happy Path (API). All publishers are returned */
+    @Test
+    void getAll_shouldReturnPublishers() throws Exception {
+        when(publisherService.findAll()).thenReturn(List.of(
+                new PublisherResponse(1L, "Testinis leidejas", "Lietuva", null, null, null),
+                new PublisherResponse(2L, "Kitas leidejas", "Latvija", null, null, null)
+        ));
+
+        mockMvc.perform(get("/api/publishers"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].name").value("Testinis leidejas"))
+                .andExpect(jsonPath("$.content[1].country").value("Latvija"));
+
+        verify(publisherService).findAll();
+    }
 }

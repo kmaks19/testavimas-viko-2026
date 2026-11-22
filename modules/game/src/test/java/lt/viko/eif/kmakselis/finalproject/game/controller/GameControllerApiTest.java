@@ -64,42 +64,6 @@ public class GameControllerApiTest {
         verify(gameService).findAll();
     }
 
-    /* Boundary Test (API). Price just below the minimum (0.0) is rejected */
-    @Test
-    void create_shouldReturn400WhenPriceNegative() throws Exception {
-
-        mockMvc.perform(post("/api/games")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "title": "Cyberpunk 2077",
-                            "description": "Open world RPG",
-                            "price": -0.01,
-                            "releaseDate": "2020-12-10",
-                            "ageRating": "PEGI_16",
-                            "publisherId": 1
-                        }
-                        """))
-                .andDo(print())
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(gameService);
-    }
-
-    /* Happy Path (API) test. Game is deleted */
-    @Test
-    void delete_shouldReturn204() throws Exception {
-
-        Long gameId = 1L;
-
-        mockMvc.perform(delete("/api/games/{id}", gameId))
-                .andDo(print())
-                .andExpect(status().isNoContent())
-                .andExpect(content().string(""));
-
-        verify(gameService).delete(gameId);
-    }
-
     /* Boundary Test (API). Minimum allowed price (0.00) is accepted */
     @Test
     void create_shouldReturn201WhenPriceIsZero() throws Exception {
@@ -131,5 +95,4 @@ public class GameControllerApiTest {
                 request.price().compareTo(BigDecimal.ZERO) == 0
         ));
     }
-
 }

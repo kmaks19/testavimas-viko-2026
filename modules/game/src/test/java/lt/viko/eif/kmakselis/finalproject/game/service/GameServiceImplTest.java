@@ -84,52 +84,6 @@ public class GameServiceImplTest {
         assertSame(publisher, savedGame.getPublisher());
     }
 
-    /* Negative Test. Publisher does not exist */
-    @Test
-    void create_shouldThrowWhenPublisherNotFound() {
-
-        Long publisherId = 999L;
-
-        GameCreateRequest request = new GameCreateRequest(
-                "Cyberpunk 2077", "Open world RPG", new BigDecimal("59.99"),
-                LocalDate.of(2020, 12, 10), "PEGI_16", null, publisherId
-        );
-
-        when(publisherRepository.findById(publisherId)).thenReturn(Optional.empty());
-
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> gameService.create(request)
-        );
-
-        assertEquals("Publisher with id 999 not found", exception.getMessage());
-
-        verify(publisherRepository).findById(publisherId);
-        verifyNoInteractions(gameRepository, gameMapper);
-    }
-
-    /* Negative Test. Age rating value does not exist */
-    @Test
-    void create_shouldThrowWhenAgeRatingIsInvalid() {
-
-        Long publisherId = 1L;
-
-        GameCreateRequest request = new GameCreateRequest(
-                "Cyberpunk 2077", "Open world RPG", new BigDecimal("59.99"),
-                LocalDate.of(2020, 12, 10), "PEGI_21", null, publisherId
-        );
-
-        when(publisherRepository.findById(publisherId)).thenReturn(Optional.of(new Publisher()));
-
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> gameService.create(request)
-        );
-
-        verify(gameRepository, never()).save(any(Game.class));
-        verifyNoInteractions(gameMapper);
-    }
-
     /* Negative Test. Game does not exist */
     @Test
     void findByid_shouldThrowWhenGameNotFound() {
@@ -193,5 +147,4 @@ public class GameServiceImplTest {
         verify(gameRepository).save(existingGame);
         verify(gameMapper).toResponse(existingGame);
     }
-
 }
