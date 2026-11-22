@@ -138,5 +138,28 @@ class PaymentServiceImplTest {
         verify(orderMapper).toResponse(savedPayment);
     }
 
+    /* Positive. Ieskoma pagal 1 id */
+    @Test
+    void findByOrderId_shouldReturnPayment() {
+        Long orderId = 1L;
+
+        Payment payment = new Payment();
+        PaymentResponse response = mock(PaymentResponse.class);
+
+        when(paymentRepository.findByOrder_OrderId(orderId))
+                .thenReturn(Optional.of(payment));
+        when(orderMapper.toResponse(payment))
+                .thenReturn(response);
+
+        PaymentResponse result =
+                paymentService.findByOrderId(orderId);
+
+        assertSame(response, result);
+        verify(paymentRepository)
+                .findByOrder_OrderId(orderId);
+        verify(orderMapper).toResponse(payment);
+    }
+
+
 
 }
