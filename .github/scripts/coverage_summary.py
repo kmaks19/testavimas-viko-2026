@@ -1,35 +1,28 @@
 import glob
 import xml.etree.ElementTree as ET
 
-KINDS = ["INSTRUCTION", "LINE", "BRANCH"]
-total = {kind: [0, 0] for kind in KINDS}
+
+def percent(covered, total):
+    return f"{100 * covered / total:.1f}".replace(".", ",") + " %"
 
 
-def percent(missed, covered):
-    all_items = missed + covered
-    if not all_items:
-        return "-"
-    return f"{100 * covered / all_items:.1f}".replace(".", ",") + " %"
+total_covered = 0
+total_all = 0
 
-
-print("## Kodo padengimas testais (JaCoCo)")
+print("## Kodo padengimas testais")
 print()
-print("| Modulis | Instrukcijų padengimas | Eilučių padengimas | Šakų (if/else) padengimas |")
-print("|---|---|---|---|")
+print("| Modulis | Kodo padengimas |")
+print("|---|---|")
 
 for path in sorted(glob.glob("modules/*/build/reports/jacoco/test/jacocoTestReport.xml")):
     module = path.split("/")[1]
-    root = ET.parse(path).getroot()
-    cells = []
+    counter = ET.parse(path).getroot().find("counter[@type='INSTRUCTION']")
+    covered = int(counter.get("covered"))
+    all_instructions = covered + int(counter.get("missed"))
 
-    for kind in KINDS:
-        counter = root.find(f"counter[@type='{kind}']")
-        missed = int(counter.get("missed")) if counter is not None else 0
-        covered = int(counter.get("covered")) if counter is not None else 0
-        total[kind][0] += missed
-        total[kind][1] += covered
-        cells.append(percent(missed, covered))
+    total_covered += covered
+    total_all += all_instructions
 
-    print(f"| {module} | " + " | ".join(cells) + " |")
+    print(f"| {module} | {percent(covered, all_instructions)} |")
 
-print("| **Iš viso** | " + " | ".join(f"**{percent(*total[kind])}**" for kind in KINDS) + " |")
+print(f"| **Bendras** | **{percent(total_covered, total_all)}** |")
