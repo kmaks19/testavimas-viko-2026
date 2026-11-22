@@ -12,6 +12,9 @@ version = "0.0.1-SNAPSHOT"
 subprojects {
     apply(plugin = "java")
     apply(plugin = "io.spring.dependency-management")
+    apply(plugin = "jacoco")
+
+    the<JacocoPluginExtension>().toolVersion = "0.8.14"
 
     the<DependencyManagementExtension>().apply {
         imports {
@@ -42,5 +45,19 @@ subprojects {
 
     tasks.withType<Test> {
         useJUnitPlatform()
+        finalizedBy(tasks.named("jacocoTestReport"))
+    }
+
+    tasks.named<JacocoReport>("jacocoTestReport") {
+        reports {
+            xml.required = true
+            html.required = true
+        }
+
+        classDirectories.setFrom(
+            project.the<SourceSetContainer>()["main"].output.classesDirs.asFileTree.matching {
+                exclude("**/*MapperImpl.class")
+            }
+        )
     }
 }
