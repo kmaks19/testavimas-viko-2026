@@ -86,5 +86,5 @@ pull request. Joje įdiegiama Java 25, vykdoma komanda
 ./gradlew test, pateikiama modulių padengimo suvestinė ir įkeliamas
 jacoco-reports ataskaitų artefaktas.
 
-[Vykdymo rezultatai Nr 1.](http://185.80.130.185/projektas/github-paskutinis-push.png)
-[Vykdymo rezultatai Nr 2.](http://185.80.130.185/projektas/paskutiniai-workflow.png)
+[Vykdymo rezultatai Nr 1.](http://185.80.130.185/projektas/paskutiniai-workflow-v2.png)
+[Vykdymo rezultatai Nr 2.](http://185.80.130.185/projektas/rezultatai_v2.png)
