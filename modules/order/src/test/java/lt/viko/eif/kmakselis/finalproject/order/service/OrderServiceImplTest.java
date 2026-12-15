@@ -118,7 +118,7 @@ class OrderServiceImplTest {
         );
 
         assertEquals(
-                "Client with id 999 not found",
+                "Client with id 222 not found",
                 exception.getMessage()
         );
 
